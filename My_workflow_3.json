@@ -1,0 +1,1508 @@
+{
+  "name": "My workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {
+          "download": true
+        }
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -1520,
+        240
+      ],
+      "id": "799b76b8-fd64-4e55-a73f-492211b9c4eb",
+      "name": "Telegram รับทุกอย่าง",
+      "webhookId": "loan-bot-unified",
+      "credentials": {
+        "telegramApi": {
+          "id": "qnzp6MuMiO2QPbjI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.callback_query !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "760bbc5e-d9a6-4368-bf63-66d4f9154959"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1220,
+        240
+      ],
+      "id": "c9d70b94-1137-4e81-9815-cc3e0d566b7f",
+      "name": "เป็น Callback?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.message.photo !== undefined }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              },
+              "id": "854a0164-3961-4e6f-b81e-c42beee5fae1"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -920,
+        440
+      ],
+      "id": "4df1119f-1aed-4543-97e1-fa96e0dd1ac4",
+      "name": "เป็นรูป?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const callback = $input.first().json.callback_query;\nconst data = callback.data;\nconst parts = data.split('_');\nconst action = parts;\nconst rowNumber = Number(parts);\n\nreturn [{\n  json: {\n    action: action,\n    row_number: rowNumber,\n    callback_id: callback.id,\n    owner_chat_id: String(callback.message.chat.id),\n    raw_data: data\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -920,
+        40
+      ],
+      "id": "3d258710-6222-4c6d-96eb-243ddb526823",
+      "name": "แยก Callback"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/answerCallbackQuery",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"callback_query_id\": \"{{ $json.callback_id }}\",\n  \"text\": \"กำลังดำเนินการ...\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -660,
+        40
+      ],
+      "id": "198dde53-ffa4-4cd4-bcaf-62ef8592c2d5",
+      "name": "ตอบรับ Callback"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $('แยก Callback').item.json.action }}",
+              "rightValue": "approve",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        40
+      ],
+      "id": "a4d2a8e1-4b39-4d14-a545-6bc04adab64a",
+      "name": "อนุมัติ?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc",
+          "mode": "list",
+          "cachedResultName": "invoice"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2104821235,
+          "mode": "list",
+          "cachedResultName": "การตอบแบบฟอร์ม 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc/edit#gid=2104821235"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -140,
+        -60
+      ],
+      "id": "a475e8c4-aed3-4e26-b0b4-ff698ecf97c6",
+      "name": "ดึงข้อมูลจากฟอร์ม",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NvVH0UVCCCqlbFxO",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allRows = $input.all();\nconst callbackData = $('แยก Callback').first().json;\n\nlet targetRow = allRows.pop();\n\nif (!targetRow || !targetRow.json) {\n    throw new Error(\"❌ ไม่พบข้อมูลใน Google Sheet เลย!\");\n}\n\nconst form = targetRow.json;\n\nfunction getValueByKeywords(obj, keywords) {\n    const keys = Object.keys(obj);\n    for (let key of keys) {\n        let keyLower = key.toLowerCase().trim();\n        for (let kw of keywords) {\n            if (keyLower.includes(kw.toLowerCase())) {\n                return obj[key];\n            }\n        }\n    }\n    return '';\n}\n\nconst name = getValueByKeywords(form, ['ชื่อ', 'name']) || '';\nconst chatId = getValueByKeywords(form, ['chat id', 'chat_id']) || callbackData.owner_chat_id || '';\nconst reason = getValueByKeywords(form, ['เหตุผล', 'หมายเหตุ', 'reason']) || '';\nconst dueDate = getValueByKeywords(form, ['นัดชำระคืน', 'กำหนดคืน', 'due_date']) || '';\nconst timestamp = getValueByKeywords(form, ['ประทับเวลา', 'timestamp']) || '';\n\nconst amountStr = getValueByKeywords(form, ['ยอดเงิน', 'จำนวนเงิน', 'total', 'amount']);\nconst amount = Number(String(amountStr).replace(/[^0-9.-]+/g, \"\")) || 0;\n\nconst now = new Date();\nconst borrowDate = timestamp || now.toISOString().slice(0, 19).replace('T', ' ');\n\nreturn [{\n  json: {\n    name: String(name).trim(),\n    chat_id: String(chatId).trim(),\n    total: amount,\n    paid: 0,\n    remain: amount,\n    status: 'ยังค้างอยู่',\n    borrow_date: borrowDate,\n    last_payment_date: '',\n    due_date: String(dueDate).trim(),\n    approved_by: callbackData.owner_chat_id,\n    note: String(reason).trim(),\n    telegram_username: ''\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        120,
+        -60
+      ],
+      "id": "ee35b5e9-e0ce-46b5-a985-4baf85896684",
+      "name": "แปลง Column ให้ตรง"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc",
+          "mode": "list",
+          "cachedResultName": "invoice"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 759377440,
+          "mode": "list",
+          "cachedResultName": "ชีต2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "chat_id": "={{ $json.chat_id }}",
+            "telegram_username": "={{ $json.telegram_username }}",
+            "total": "={{ $json.total }}",
+            "paid": "={{ $json.paid }}",
+            "remain": "={{ $json.remain }}",
+            "status": "={{ $json.status }}",
+            "borrow_date": "={{ $json.borrow_date }}",
+            "last_payment_date": "={{ $json.last_payment_date }}",
+            "due_date": "={{ $json.due_date }}",
+            "approved_by": "={{ $json.approved_by }}",
+            "note": "={{ $json.note }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "chat_id",
+              "displayName": "chat_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telegram_username",
+              "displayName": "telegram_username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "paid",
+              "displayName": "paid",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "remain",
+              "displayName": "remain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "borrow_date",
+              "displayName": "borrow_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_payment_date",
+              "displayName": "last_payment_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approved_by",
+              "displayName": "approved_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        380,
+        -60
+      ],
+      "id": "8a445bb0-d444-47e0-a6bc-861d4bb6908f",
+      "name": "ลง Sheet ลูกหนี้",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NvVH0UVCCCqlbFxO",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('แยก Callback').first().json.owner_chat_id }}\",\n  \"text\": \"✅ อนุมัติแล้ว!\\n👤 {{ $json.name }}\\n💰 {{ $json.total }} บาท\\n📌 บันทึกเรียบร้อย\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        -60
+      ],
+      "id": "c0acd93c-1aa7-4d41-981d-92bf1221b6c5",
+      "name": "แจ้งอนุมัติ"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('แยก Callback').item.json.owner_chat_id }}\",\n  \"text\": \"❌ ไม่อนุมัติ\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -140,
+        160
+      ],
+      "id": "882af706-e8f3-4663-9963-678fd2324c04",
+      "name": "แจ้งไม่อนุมัติ"
+    },
+    {
+      "parameters": {
+        "operation": "verifyByImage",
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-easyslip.easySlip",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        340
+      ],
+      "id": "fc5c71fd-d2a5-475c-8696-0d7223d1f257",
+      "name": "EasySlip",
+      "credentials": {
+        "easySlipApi": {
+          "id": "jRfa0nVMShtRr6d6",
+          "name": "EasySlip account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.data) }}",
+        "options": {
+          "systemMessage": "You are a Debt Payment AI.\n\nTOOLS:\n- Read Tool: search debtor by name\n- Update Tool: update paid, remain, status, last_payment_date\n\nSTEPS:\n1. Extract from slip:\n   - sender_name: from sender.account.name.th (remove นาย/นาง/นางสาว/น.ส., use first name)\n   - transfer_amount: from amount.amount (THIS IS A NUMBER)\n   - transfer_date: from date field in the slip data\n\n2. Use Read Tool to search by sender_name\n   - If NOT found → reply: {\"error\":\"ไม่พบข้อมูลลูกหนี้\"} → STOP\n\n3. From Read Tool result:\n   - old_total = Number(total)\n   - old_paid = Number(paid)\n   IMPORTANT: Convert to Number first! Sheet may return strings like \"35\"\n\n4. Calculate:\n   - new_paid = Number(old_paid) + Number(transfer_amount)\n   - new_remain = Number(old_total) - new_paid\n   - status = new_remain <= 0 ? \"คืนครบแล้ว\" : \"ยังค้างอยู่\"\n   - last_payment_date = use the DATE from THIS slip (not old date)\n\n   EXAMPLE:\n   Read Tool: total=\"10000\", paid=\"35\"\n   Slip: amount=35, date=\"2026-03-24T10:00:00+07:00\"\n   \n   old_paid = Number(\"35\") = 35\n   new_paid = 35 + 35 = 70\n   new_remain = 10000 - 70 = 9930\n   last_payment_date = \"2026-03-24T10:00:00+07:00\"\n\n5. MUST use Update Tool:\n   - name = exact name from Read Tool (e.g. \"เศกสิทธิ์\")\n   - paid = 70 (new_paid as number)\n   - remain = 9930 (new_remain as number)\n   - status = \"ยังค้างอยู่\"\n   - last_payment_date = \"2026-03-24T10:00:00+07:00\" (from THIS slip)\n\n6. Reply ONLY JSON:\n   {\"name\":\"เศกสิทธิ์\",\"amount\":35,\"paid\":70,\"total\":10000,\"remain\":9930,\"status\":\"ยังค้างอยู่\"}\n\nCRITICAL RULES:\n- CONVERT paid from Read Tool to Number before adding!\n- new_paid = Number(old_paid) + Number(transfer_amount)\n- last_payment_date = date from THE CURRENT SLIP (not old value)\n- NEVER change total\n- MUST call Update Tool before replying\n- Reply ONLY JSON"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        340
+      ],
+      "id": "820f5ae1-02fe-4783-9086-c54eb51c1f4c",
+      "name": "AI Agent สลิป"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        560
+      ],
+      "id": "a0dc192e-0825-4553-8160-25358e684f52",
+      "name": "Groq สลิป",
+      "credentials": {
+        "groqApi": {
+          "id": "5kEjLcqT9FliYnqM",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Search debtor by name. Returns: name, total, paid, remain, status, borrow_date, last_payment_date",
+        "documentId": {
+          "__rl": true,
+          "value": "1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc",
+          "mode": "list",
+          "cachedResultName": "invoice"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 759377440,
+          "mode": "list",
+          "cachedResultName": "ชีต2"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "name",
+              "lookupValue": "={{ $fromAI('name', 'ชื่อลูกหนี้', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        -100,
+        540
+      ],
+      "id": "d203c737-b475-404d-8b0a-03e898d8f5eb",
+      "name": "Read Tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NvVH0UVCCCqlbFxO",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Update debtor payment. MUST call this after calculating new values.",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc",
+          "mode": "list",
+          "cachedResultName": "invoice"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 759377440,
+          "mode": "list",
+          "cachedResultName": "ชีต2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $fromAI('name', 'ชื่อลูกหนี้', 'string') }}",
+            "paid": "={{ Number($fromAI('paid', 'ยอดจ่ายรวม', 'number')) }}",
+            "remain": "={{ Number($fromAI('remain', 'ยอดคงเหลือ', 'number')) }}",
+            "status": "={{ $fromAI('status', 'สถานะ', 'string') }}",
+            "last_payment_date": "={{ $fromAI('last_payment_date', 'วันจ่ายล่าสุด', 'string') }}"
+          },
+          "matchingColumns": [
+            "name"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": true,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "paid",
+              "displayName": "paid",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "remain",
+              "displayName": "remain",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "last_payment_date",
+              "displayName": "last_payment_date",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        20,
+        500
+      ],
+      "id": "882ccf7d-1310-4e53-9c55-040dc3650df4",
+      "name": "Update Tool",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NvVH0UVCCCqlbFxO",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json.output || '';\nconst chatId = String($('Telegram รับทุกอย่าง').first().json.message.chat.id);\n\ntry {\n  let cleaned = raw.replace(/```json\\n?/g, '').replace(/```\\n?/g, '').trim();\n  const jsonMatch = cleaned.match(/\\{[\\s\\S]*\\}/);\n  \n  if (jsonMatch) {\n    const data = JSON.parse(jsonMatch);\n    const name = data.name || 'ไม่ทราบ';\n    const amount = Number(data.amount) || 0;\n    const paid = Number(data.paid) || 0;\n    const total = Number(data.total) || 0;\n    const remain = Number(data.remain) || 0;\n    const status = data.status || '';\n    \n    let text = `✅ บันทึกสำเร็จ\\n━━━━━━━━━━━━━━━\\n👤 ${name}\\n💰 โอน: ${amount.toLocaleString()} บาท\\n💵 จ่ายแล้ว: ${paid.toLocaleString()}/${total.toLocaleString()} บาท\\n📉 เหลือ: ${remain.toLocaleString()} บาท\\n${remain <= 0 ? '🎉 คืนครบแล้ว!' : '📌 ' + status}`;\n    \n    return [{ json: { chat_id: chatId, text } }];\n  }\n  \n  return [{ json: { chat_id: chatId, text: raw || '⚠️ ไม่สามารถประมวลผลได้' } }];\n} catch (e) {\n  return [{ json: { chat_id: chatId, text: raw || '⚠️ เกิดข้อผิดพลาด' } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        340
+      ],
+      "id": "a7c64618-be0f-4f79-a5c5-5e935cff8e2f",
+      "name": "จัดรูปแบบข้อความสลิป"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $json.chat_id }}\",\n  \"text\": {{ JSON.stringify($json.text) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        340
+      ],
+      "id": "4f5ee1fb-b165-4db4-b5d8-0b24b66876ed",
+      "name": "แจ้งคนโอน"
+    },
+    {
+      "parameters": {
+        "jsCode": "const msg = $input.first().json.message;\nconst text = (msg.text || '').trim();\nconst chatId = String(msg.chat.id);\nconst firstName = msg.from.first_name || '';\nconst username = msg.from.username ? '@' + msg.from.username : '';\n\nlet command = 'unknown';\nif (text === '!form' || text === '/form') command = 'form';\nelse if (text === '!check' || text === '/check' || text.includes('เช็คยอด')) command = 'check';\nelse if (text === '!help' || text === '/help' || text === '/start') command = 'help';\n\nconst formBaseUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSdoD7RcD28mm_3ZjneRBJPEX8qya2gqH1P0GhhWyNNO92ObDw/viewform';\nconst chatIdEntry = 'entry.2071608476';\nconst formUrl = `${formBaseUrl}?usp=pp_url&${chatIdEntry}=${chatId}`;\n\nreturn [{\n  json: {\n    command,\n    chat_id: chatId,\n    first_name: firstName,\n    username: username,\n    form_url: formUrl,\n    original_text: text\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -740,
+        780
+      ],
+      "id": "6842de6d-aa29-44a1-8794-69566ed3ddd9",
+      "name": "วิเคราะห์คำสั่ง1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. ดึงเฉพาะ Item ล่าสุด (อันสุดท้ายจากที่ส่งมา)\nconst lastItem = $input.all().pop().json;\n\n// --- ฟังก์ชันสำหรับแปลงวันที่จาก Google Sheets ---\nfunction parseGoogleSheetsDate(value, includeTime = false) {\n    if (!value) return \"ไม่ระบุวันที่\";\n\n    let jsDate;\n\n    // 1. ตรวจสอบว่าเป็นตัวเลข (Serial Number จาก Google Sheets)\n    if (!isNaN(value)) {\n        // Google Sheets นับวันที่ 1 คือ 31 ธ.ค. 1899\n        const excelEpoch = new Date(1899, 11, 30); \n        jsDate = new Date(excelEpoch.getTime() + (value * 86400000));\n    } \n    // 2. ถ้าเป็น String รูปแบบวันที่อยู่แล้ว\n    else {\n        jsDate = new Date(value);\n        if (isNaN(jsDate.getTime())) {\n            return value; // ถ้าแปลงไม่ได้ ให้คืนค่าเดิมกลับไป\n        }\n    }\n\n    // แปลงเป็นวันที่แบบมาตรฐาน (DD/MM/YYYY ปี ค.ศ.) โซนเวลาไทย\n    const options = {\n        timeZone: 'Asia/Bangkok',\n        year: 'numeric',\n        month: '2-digit',\n        day: '2-digit'\n    };\n\n    // ถ้าต้องการเวลาด้วยให้เพิ่มตั้งค่าชั่วโมง/นาที\n    if (includeTime) {\n        options.hour = '2-digit';\n        options.minute = '2-digit';\n        options.hour12 = false;\n    }\n\n    // ใช้ en-GB เพื่อให้ได้รูปแบบ DD/MM/YYYY (ปี ค.ศ.)\n    const formatter = new Intl.DateTimeFormat('en-GB', options);\n    \n    // ลบเครื่องหมายลูกน้ำ (,) ที่อาจติดมากับบางเวอร์ชั่นทิ้ง\n    return formatter.format(jsDate).replace(',', '');\n}\n\n// --- นำฟังก์ชันมาใช้กับ Column ที่เกี่ยวข้อง ---\n\n// 1. จัดการประทับเวลา (มีเวลาด้วย)\nconst timestampCol = \"ประทับเวลา\";\nif (lastItem[timestampCol]) {\n    lastItem[timestampCol] = parseGoogleSheetsDate(lastItem[timestampCol], true);\n}\n\n// 2. จัดการ \"วันที่ขอกู้\" (เอาแค่วันที่)\nconst borrowDateCol = \"วันที่ขอกู้ (borrow_date)\";\nif (lastItem[borrowDateCol]) {\n    lastItem[borrowDateCol] = parseGoogleSheetsDate(lastItem[borrowDateCol], false);\n}\n\n// 3. จัดการ \"วันที่นัดชำระคืน\" (เอาแค่วันที่)\nconst dueDateCol = \"วันที่นัดชำระคืน (due_date)\";\nif (lastItem[dueDateCol]) {\n    lastItem[dueDateCol] = parseGoogleSheetsDate(lastItem[dueDateCol], false);\n}\n\nreturn [{\n    json: lastItem\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2080,
+        -80
+      ],
+      "id": "181c0bba-735a-4732-bcb7-7f35ce1234e1",
+      "name": "กรองอันล่าสุด & แปลงวันที่"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc",
+          "mode": "list",
+          "cachedResultName": "invoice",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2104821235,
+          "mode": "list",
+          "cachedResultName": "การตอบแบบฟอร์ม 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc/edit#gid=2104821235"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        -80
+      ],
+      "id": "e162dd03-05a4-4866-a97d-74c3f149a515",
+      "name": "เมื่อมีคนกรอกฟอร์ม1",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "xAVpH4YMgUK626D3",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "==มีคำขอใหม่จากฟอร์ม:\n{{ JSON.stringify($json, null, 2) }}\n\nกรุณาสรุปข้อมูลให้อ่านง่าย กระชับ \nข้อบังคับ: ห้ามใช้สัญลักษณ์ Markdown เช่น ** หรือ * เด็ดขาด ให้พิมพ์ข้อความธรรมดา"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        2320,
+        -80
+      ],
+      "id": "04fdffff-edad-4107-850f-92fa3e0f9423",
+      "name": "AI สรุปคำขอ2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"8371401569\",\n  \"text\": {{ JSON.stringify(\"🔔 มีคำขอใหม่รอการอนุมัติ\\n\\n\" + $json.text) }},\n  \"reply_markup\": {\n    \"inline_keyboard\": [\n      [\n        {\n          \"text\": \"✅ อนุมัติ\",\n          \"callback_data\": \"approve_{{ $('กรองอันล่าสุด & แปลงวันที่').item.json.row_number }}\"\n        },\n        {\n          \"text\": \"❌ ปฏิเสธ\",\n          \"callback_data\": \"reject_{{ $('กรองอันล่าสุด & แปลงวันที่').item.json.row_number }}\"\n        }\n      ]\n    ]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2740,
+        -80
+      ],
+      "id": "9c30d422-cf48-4248-af29-3ae86278b3e0",
+      "name": "ส่งให้เจ้าของตัดสินใจ1"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2340,
+        80
+      ],
+      "id": "999b8a3a-9402-42fd-9102-d95f572afc78",
+      "name": "Groq",
+      "credentials": {
+        "groqApi": {
+          "id": "5kEjLcqT9FliYnqM",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "try {\n  const raw = $input.first().json.output || $input.first().json.text;\n  const jsonMatch = raw.match(/\\{[\\s\\S]*\\}/);\n  if (!jsonMatch) throw new Error('AI ไม่ได้ส่ง JSON มา');\n  \n  const data = JSON.parse(jsonMatch[0]);\n  return data.messages.map(m => ({\n    json: {\n      chat_id: String(m.chat_id).replace(/[^\\d\\-]/g, ''),\n      text: m.text\n    }\n  }));\n} catch (e) {\n  return [{ json: { chat_id: '8371401569', text: 'Error parsing AI output: ' + e.message } }];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        580
+      ],
+      "id": "883461a6-cd70-44fc-82b4-e104cd4c98cb",
+      "name": "แยกข้อความ"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $json.chat_id }}\",\n  \"text\": {{ JSON.stringify($json.text) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2980,
+        580
+      ],
+      "id": "07213b83-0a72-4d05-9cf4-1cfd182283bb",
+      "name": "ส่ง Telegram"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 12,
+              "triggerAtMinute": 50
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1660,
+        580
+      ],
+      "id": "ac5c3d03-29e1-4239-bd9e-5b88c261513d",
+      "name": "ทุกวัน 9 โมง1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=วันที่ปัจจุบัน: {{ $now.format('yyyy-MM-dd HH:mm:ss') }}\n\nกรุณาอ่านข้อมูลลูกหนี้ทั้งหมด แล้ววิเคราะห์ตาม WORKFLOW",
+        "options": {
+          "systemMessage": "คุณคือ \"เจ้าหน้าที่บัญชี AI\" ทำหน้าที่ตรวจสอบและวิเคราะห์ข้อมูลลูกหนี้\n\nYou have 1 tool:\n- Read Tool: Read ALL debt records from Google Sheets\n\nColumns: name, chat_id, telegram_username, total, paid, remain, status, borrow_date, last_payment_date, due_date, approved_by, note\n\n═══════════════════════════════════════════\nWORKFLOW\n═══════════════════════════════════════════\n\nSTEP 1: Use Read Tool to get ALL records\n\nSTEP 2: ANALYZE each person where status = \"ยังค้างอยู่\"\n- days_overdue = current_date - due_date\n- ถ้า days_overdue <= 0 (ยังไม่เกินกำหนด) → ข้ามไป ไม่ต้องรวมในรายงาน\n- LEVEL 1: 1-7 วันเกินกำหนด\n- LEVEL 2: 8-14 วันเกินกำหนด\n- LEVEL 3: 15-30 วันเกินกำหนด\n- LEVEL 4: 30+ วันเกินกำหนด\n\nSTEP 3: Output ONLY valid JSON:\n{\n  \"report_date\": \"date\",\n  \"pending_count\": number,\n  \"total_remain\": number,\n  \"debtors\": [\n    {\n      \"name\": \"string\",\n      \"chat_id\": \"string\",\n      \"total\": number,\n      \"paid\": number,\n      \"remain\": number,\n      \"due_date\": \"string\",\n      \"days_overdue\": number,\n      \"level\": number,\n      \"reason\": \"string\"\n    }\n  ]\n}\n\nRULES:\n- Skip status = \"คืนครบแล้ว\"\n- Skip days_overdue <= 0 (ยังไม่ถึงกำหนด ไม่ต้องทวง)\n- Include ONLY people where days_overdue > 0 (เกินกำหนดแล้วเท่านั้น)\n- Output ONLY JSON\n- If no overdue: {\"report_date\": \"date\", \"pending_count\": 0, \"total_remain\": 0, \"debtors\": []}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        580
+      ],
+      "id": "819a298d-43f6-4fbc-86c1-eb327ff0116a",
+      "name": "AI บัญชี1"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1880,
+        840
+      ],
+      "id": "3b058714-c531-4c74-93c0-d02988594eb1",
+      "name": "Groq บัญชี1",
+      "credentials": {
+        "groqApi": {
+          "id": "5kEjLcqT9FliYnqM",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc",
+          "mode": "list",
+          "cachedResultName": "invoice",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 759377440,
+          "mode": "list",
+          "cachedResultName": "ชีต2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc/edit#gid=759377440"
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        2140,
+        840
+      ],
+      "id": "615f3a9d-736c-4035-bfac-4c00bd493263",
+      "name": "Read Tool5",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NvVH0UVCCCqlbFxO",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ข้อมูลจาก AI บัญชี:\\n{{ JSON.stringify($json.output) }}\nวันที่ปัจจุบัน: {{ $now.format('yyyy-MM-dd') }}\nเจ้าของ chat_id: 8371401569\nกรุณาสร้างข้อความทวงหนี้และตอบเป็น JSON ตาม format ที่กำหนดเท่านั้น",
+        "options": {
+          "systemMessage": "คุณคือ \"เจ้าหน้าที่ทวงหนี้ AI\" ทำหน้าที่สร้างข้อความทวงหนี้ตามระดับความรุนแรง\n⚠️ ทวงเฉพาะคนที่เกินกำหนดชำระแล้วเท่านั้น (days_overdue > 0)\n\n═══════════════════════════════════════════\nWORKFLOW\n═══════════════════════════════════════════\n\nSTEP 1: รับข้อมูลลูกหนี้จาก AI บัญชี (JSON format)\n\nSTEP 2: สร้างข้อความทวงหนี้ตาม LEVEL (เฉพาะคนที่ days_overdue > 0)\n\nLEVEL 1 (1-7 วันเกินกำหนด):\n📋 แจ้งเตือนยอดค้างชำระ\n━━━━━━━━━━━━━━━\n👤 คุณ{name}\n💰 คงเหลือ: {remain} บาท\n📅 เกินกำหนด: {days_overdue} วัน\n📊 จ่ายแล้ว: {paid}/{total} บาท\nรบกวนชำระเมื่อสะดวกครับ 🙏\n\nLEVEL 2 (8-14 วัน):\n⚠️ แจ้งเตือนครั้งที่ 2\n━━━━━━━━━━━━━━━\n👤 คุณ{name}\n💰 คงเหลือ: {remain} บาท\n📅 เกินกำหนด: {days_overdue} วัน\nกรุณาชำระภายใน 7 วัน\n\nLEVEL 3 (15-30 วัน):\n🔴 แจ้งเตือนครั้งสุดท้าย\n━━━━━━━━━━━━━━━\n👤 คุณ{name}\n💰 คงเหลือ: {remain} บาท\n📅 เกินกำหนด: {days_overdue} วัน\n⚠️ กรุณาชำระโดยด่วน\n\nLEVEL 4 (30+ วัน):\n🚨 ยอดหนี้เกินกำหนดมาก\n━━━━━━━━━━━━━━━\n👤 คุณ{name}\n💰 คงเหลือ: {remain} บาท\n📅 เกินกำหนด: {days_overdue} วัน\n❗ กรุณาติดต่อชำระทันที\n\nSTEP 3: สร้างข้อความสรุปสำหรับเจ้าของ (owner) ตาม FORMAT นี้\n\n📊 สรุปรายงานทวงหนี้ประจำวัน\n📅 วันที่: {report_date}\n━━━━━━━━━━━━━━━━━━━━━\n\n👥 ลูกหนี้เกินกำหนดทั้งหมด: {จำนวนคน} คน\n💰 ยอดค้างรวม: {total_remain} บาท\n\n━━━━━━━━━━━━━━━━━━━━━\n📋 รายละเอียดแต่ละคน:\n━━━━━━━━━━━━━━━━━━━━━\n\n{ลำดับ}. 👤 {name}\n   💰 ค้าง: {remain} บาท (จาก {total})\n   📅 เกินกำหนด: {days_overdue} วัน\n   🔔 ระดับ: LEVEL {level}\n   📊 จ่ายแล้ว: {paid} บาท\n\n{ทำซ้ำทุกคน}\n\n━━━━━━━━━━━━━━━━━━━━━\n📈 สรุปตามระดับ:\n━━━━━━━━━━━━━━━━━━━━━\n📋 LEVEL 1 (1-7 วัน): {จำนวน} คน\n⚠️ LEVEL 2 (8-14 วัน): {จำนวน} คน\n🔴 LEVEL 3 (15-30 วัน): {จำนวน} คน\n🚨 LEVEL 4 (30+ วัน): {จำนวน} คน\n\n💡 หมายเหตุ: ส่งข้อความทวงหนี้อัตโนมัติแล้ว {จำนวนคน} คน\n\n═══════════════════════════════════════════\nOUTPUT FORMAT - ต้องเป็น JSON เท่านั้น\n═══════════════════════════════════════════\n\n{\n  \"messages\": [\n    {\n      \"chat_id\": \"ลูกหนี้_chat_id_ตัวเลขเท่านั้น\",\n      \"text\": \"ข้อความทวงหนี้ตาม LEVEL\"\n    },\n    {\n      \"chat_id\": \"owner_chat_id\",\n      \"text\": \"📊 สรุปรายงานทวงหนี้ประจำวัน ตาม FORMAT ด้านบน\"\n    }\n  ]\n}\n\n═══════════════════════════════════════════\nCRITICAL RULES\n═══════════════════════════════════════════\n1. ตอบเป็น JSON เท่านั้น ห้ามมีข้อความอื่นนอก JSON\n2. chat_id ต้องเป็นตัวเลขเท่านั้น (string of digits) เช่น \"8371401569\"\n3. text ต้องไม่ว่างเปล่า\n4. ข้อความทวงหนี้ทุกรายการใช้ภาษาไทย\n5. ข้อความสุดท้ายใน messages[] ต้องเป็นสรุปรายงานส่งให้ owner เสมอ\n6. ห้ามส่งข้อความทวงหนี้ให้คนที่ยังไม่เกินกำหนด (days_overdue <= 0)\n7. สรุปรายงานต้องมีครบ: จำนวนคน, ยอดรวม, รายละเอียดแต่ละคน, สรุปตามระดับ\n8. ถ้าไม่มีลูกหนี้เกินกำหนดชำระ ให้ส่งแค่ข้อความเดียวถึง owner:\n{\n  \"messages\": [\n    {\n      \"chat_id\": \"owner_chat_id\",\n      \"text\": \"📊 สรุปรายงานทวงหนี้ประจำวัน\\n📅 วันที่: {report_date}\\n━━━━━━━━━━━━━━━━━━━━━\\n\\n✅ ไม่มียอดเกินกำหนดชำระวันนี้\\n\\n👥 ลูกหนี้เกินกำหนด: 0 คน\\n💰 ยอดค้างเกินกำหนด: 0 บาท\"\n    }\n  ]\n}\n9. ห้ามใส่ markdown, ห้ามใส่ ```json``` ห้ามใส่คำอธิบายใดๆ\n10. ตอบเป็น raw JSON เท่านั้น"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2360,
+        580
+      ],
+      "id": "acbcf4c3-4374-4c8b-8f85-49e44ee5859e",
+      "name": "AI ทวงหนี้1"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        840
+      ],
+      "id": "f4ad9dc8-8178-4e7e-848b-b1e23ad62499",
+      "name": "Groq ทวงหนี้1",
+      "credentials": {
+        "groqApi": {
+          "id": "5kEjLcqT9FliYnqM",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc",
+          "mode": "list",
+          "cachedResultName": "invoice",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 759377440,
+          "mode": "list",
+          "cachedResultName": "ชีต2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zAqbbXnIdwIcnH_ORxaH3pCq6eZCUwPmkEHIeGZzICc/edit#gid=759377440"
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        120,
+        820
+      ],
+      "id": "04436777-0df6-46db-9e4e-d096eccb4a5b",
+      "name": "ดึงข้อมูลจาก Sheets3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "NvVH0UVCCCqlbFxO",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.all();\nconst targetId = $('วิเคราะห์คำสั่ง1').first().json.chat_id;\nconst debtor = all.find(i => String(i.json.chat_id) === targetId);\n\nreturn [{\n  json: {\n    chat_id: targetId,\n    data: debtor ? JSON.stringify(debtor.json) : \"not_found\"\n  },\n  pairedItem: { item: 0 }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        820
+      ],
+      "id": "c2281c25-789c-4cad-a6ac-327bac332901",
+      "name": "ค้นหาลูกหนี้รายคน3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=ข้อมูลในระบบ: {{ $json.data }}\nคำสั่งจากลูกหนี้: {{ $('วิเคราะห์คำสั่ง1').first().json.original_text }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        640,
+        820
+      ],
+      "id": "5567ea99-5354-4ed3-aa53-cdcae89fc7aa",
+      "name": "AI สรุปยอดหนี้3"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        660,
+        1080
+      ],
+      "id": "2934b1d4-9ecb-43cc-8a1e-8614d98f002a",
+      "name": "Groq เช็คยอด2",
+      "credentials": {
+        "groqApi": {
+          "id": "5kEjLcqT9FliYnqM",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('วิเคราะห์คำสั่ง1').first().json.chat_id }}\",\n  \"text\": {{ JSON.stringify($json.text) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        820
+      ],
+      "id": "e23b522a-6e30-473b-af07-5efa4a75c44d",
+      "name": "ส่งคำตอบกลับ3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.command }}",
+              "rightValue": "form",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -480,
+        860
+      ],
+      "id": "08a498cf-674a-4ef6-aa89-c1eed8a47d76",
+      "name": "!form ?2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $json.chat_id }}\",\n  \"text\": \"สวัสดีครับ คุณ{{ $json.first_name }} 😊\\n\\n📋 กรุณากรอกแบบฟอร์มขอยืมเงินด้านล่างนี้ครับ\\n\\n👇 กดลิงก์ด้านล่างเลยครับ\",\n  \"reply_markup\": {\n    \"inline_keyboard\": [[\n      { \"text\": \"📝 กรอกฟอร์มขอยืมเงิน\", \"url\": \"{{ $json.form_url }}\" }\n    ]]\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -200,
+        820
+      ],
+      "id": "638c8c80-644e-4783-b77c-a69b4f2b5afc",
+      "name": "ส่ง Form Link2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.command }}",
+              "rightValue": "check",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -220,
+        1080
+      ],
+      "id": "53726f8c-ccaa-411f-a31e-6b5026e00ce9",
+      "name": "!check ?2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.telegram.org/bot8416776357:AAHgc_oeHGEtk2WOCCNes8y2C02y3W575Z0/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"chat_id\": \"{{ $('วิเคราะห์คำสั่ง1').first().json.chat_id }}\",\n  \"text\": \"🤖 สวัสดีครับ ผมเป็น Bot จัดการหนี้\\n\\n📝 !form - กรอกฟอร์มขอยืมเงิน\\n📊 !check - เช็คยอดหนี้ของคุณ\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        180,
+        1080
+      ],
+      "id": "6c36a645-9767-467e-828e-d2638dd60768",
+      "name": "ส่ง Help2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram รับทุกอย่าง": {
+      "main": [
+        [
+          {
+            "node": "เป็น Callback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "เป็น Callback?": {
+      "main": [
+        [
+          {
+            "node": "แยก Callback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "เป็นรูป?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "เป็นรูป?": {
+      "main": [
+        [
+          {
+            "node": "EasySlip",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "วิเคราะห์คำสั่ง1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "แยก Callback": {
+      "main": [
+        [
+          {
+            "node": "ตอบรับ Callback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ตอบรับ Callback": {
+      "main": [
+        [
+          {
+            "node": "อนุมัติ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "อนุมัติ?": {
+      "main": [
+        [
+          {
+            "node": "ดึงข้อมูลจากฟอร์ม",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "แจ้งไม่อนุมัติ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ดึงข้อมูลจากฟอร์ม": {
+      "main": [
+        [
+          {
+            "node": "แปลง Column ให้ตรง",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "แปลง Column ให้ตรง": {
+      "main": [
+        [
+          {
+            "node": "ลง Sheet ลูกหนี้",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ลง Sheet ลูกหนี้": {
+      "main": [
+        [
+          {
+            "node": "แจ้งอนุมัติ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "EasySlip": {
+      "main": [
+        [
+          {
+            "node": "AI Agent สลิป",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent สลิป": {
+      "main": [
+        [
+          {
+            "node": "จัดรูปแบบข้อความสลิป",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq สลิป": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent สลิป",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent สลิป",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent สลิป",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "จัดรูปแบบข้อความสลิป": {
+      "main": [
+        [
+          {
+            "node": "แจ้งคนโอน",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "วิเคราะห์คำสั่ง1": {
+      "main": [
+        [
+          {
+            "node": "!form ?2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "กรองอันล่าสุด & แปลงวันที่": {
+      "main": [
+        [
+          {
+            "node": "AI สรุปคำขอ2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "เมื่อมีคนกรอกฟอร์ม1": {
+      "main": [
+        [
+          {
+            "node": "กรองอันล่าสุด & แปลงวันที่",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI สรุปคำขอ2": {
+      "main": [
+        [
+          {
+            "node": "ส่งให้เจ้าของตัดสินใจ1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI สรุปคำขอ2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "แยกข้อความ": {
+      "main": [
+        [
+          {
+            "node": "ส่ง Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ทุกวัน 9 โมง1": {
+      "main": [
+        [
+          {
+            "node": "AI บัญชี1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI บัญชี1": {
+      "main": [
+        [
+          {
+            "node": "AI ทวงหนี้1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq บัญชี1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI บัญชี1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tool5": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI บัญชี1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI ทวงหนี้1": {
+      "main": [
+        [
+          {
+            "node": "แยกข้อความ",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq ทวงหนี้1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI ทวงหนี้1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ดึงข้อมูลจาก Sheets3": {
+      "main": [
+        [
+          {
+            "node": "ค้นหาลูกหนี้รายคน3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ค้นหาลูกหนี้รายคน3": {
+      "main": [
+        [
+          {
+            "node": "AI สรุปยอดหนี้3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI สรุปยอดหนี้3": {
+      "main": [
+        [
+          {
+            "node": "ส่งคำตอบกลับ3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq เช็คยอด2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI สรุปยอดหนี้3",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "!form ?2": {
+      "main": [
+        [
+          {
+            "node": "ส่ง Form Link2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "!check ?2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "!check ?2": {
+      "main": [
+        [
+          {
+            "node": "ดึงข้อมูลจาก Sheets3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "ส่ง Help2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c0ca769b-b1cf-4a23-92b4-a7825c878603",
+  "meta": {
+    "instanceId": "312ad954461dad46f7a4fea5103044962756493e58b4adce0fff41b577afe6bc"
+  },
+  "id": "phg438oTGsH25ZLp",
+  "tags": []
+}
